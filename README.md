@@ -1,14 +1,21 @@
+Here it is **exactly as requested**, in one clean **Markdown block** so you can copy–paste into your `README.md` 👇
+
+````markdown
 # Smoking Prediction Using Machine Learning
 
 ## Project Overview
-This project builds machine learning models to predict whether a person is a **smoker or non-smoker** using health, biometric, and blood test data. The goal is to identify hidden patterns in physiological data that correlate with smoking behavior.
 
-The dataset contains features such as:
-* **Body measurements:** Height, waist circumference, etc.
-* **Blood pressure:** Systolic and diastolic.
-* **Blood chemistry:** Sugar, cholesterol (HDL, LDL, Triglycerides).
-* **Liver function:** AST, ALT, GGT.
-* **Sensory/Other:** Vision, hearing, dental (tartar), and urine indicators.
+This project builds machine learning models to predict whether a person is a **smoker or non-smoker** using health, biometric, and blood test data.
+
+The dataset contains physiological features such as:
+
+* Body measurements
+* Blood pressure
+* Blood sugar & cholesterol
+* Liver enzymes
+* Vision, hearing, dental, and urine indicators
+
+The goal is to learn hidden patterns that correlate with smoking behavior.
 
 ---
 
@@ -16,51 +23,110 @@ The dataset contains features such as:
 
 **File:** `smoking.csv`
 
-### Target Variable
-* **`smoking`**
-    * `0` → Non-smoker
-    * `1` → Smoker
+### Target
+
+* **smoking**
+  * `0` → Non-smoker
+  * `1` → Smoker
 
 ---
 
-## Preprocessing Logic
+## Preprocessing
 
-### Feature Engineering
-To improve model stability and reduce noise, the following steps were taken:
-* **Columns Removed:**
-    * `ID`: Unique identifier with no predictive power.
-    * `oral`: Dropped due to zero variance (constant value).
-    * `weight(kg)`: Removed to mitigate **high multicollinearity** with height and BMI indicators.
+### Columns Removed
+
+* `ID`
+* `oral`
+* `weight(kg)` *(high multicollinearity)*
 
 ### Categorical Encoding
-* **gender:** `F` → 0, `M` → 1
-* **tartar:** `N` → 0, `Y` → 1
+
+* `gender`: F → 0, M → 1
+* `tartar`: N → 0, Y → 1
 
 ---
 
-## Implementation Steps (Python)
+## Steps Performed
 
-### 1. Libraries and Data Loading
+### 1. Load Data
+
 ```python
-import pandas as pd
-import numpy as np
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import RandomForestClassifier
-from xgboost import XGBClassifier
-from sklearn.metrics import accuracy_score, classification_report
-
-# Load the dataset
 df = pd.read_csv("smoking.csv")
+````
 
-# Models Used
-# 1. Logistic Regression
-Baseline linear classifier
-Interpretable coefficients
-# 2. Random Forest Classifier
-Non-linear model
-Captures feature interactions
-# 3. XGBoost Classifier
-Gradient boosting
-Best performance
-Handles noise and imbalance well
+### 2. Basic EDA
+
+```python
+df.info()
+df.describe()
+df.isnull().sum()
+```
+
+### 3. Drop Irrelevant & Redundant Columns
+
+```python
+df = df.drop(columns=["oral", "ID", "weight(kg)"])
+```
+
+### 4. Encode Categorical Values
+
+```python
+df["gender"] = df["gender"].map({"F": 0, "M": 1})
+df["tartar"] = df["tartar"].map({"N": 0, "Y": 1})
+```
+
+---
+
+## Model Pipeline
+
+### Split Features and Target
+
+```python
+X = df.drop(columns=["smoking"])
+y = df["smoking"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+```
+
+---
+
+## Models Used
+
+### 1. Logistic Regression
+
+* Baseline linear classifier
+* Interpretable coefficients
+
+### 2. Random Forest Classifier
+
+* Non-linear model
+* Captures feature interactions
+
+### 3. XGBoost Classifier
+
+* Gradient boosting
+* Best performance
+* Handles noise and imbalance well
+
+---
+
+## Libraries
+
+* pandas
+* numpy
+* matplotlib
+* scikit-learn
+* xgboost
+
+---
+
+## Results
+
+* Logistic Regression gives a strong baseline
+* Random Forest improves non-linear learning
+* XGBoost provides the **best accuracy and robustness**
+
+```
+```
